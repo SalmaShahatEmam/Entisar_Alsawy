@@ -72,11 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.setAttribute('data-theme', t.id);
     if (themeLabel) themeLabel.textContent = t.label;
     setSnowActive(isNY);
-    // When Christmas / New Year mode is enabled, disable Joy mode automatically
+    // When Christmas / New Year mode is enabled, disable Joy mode
     if (isNY && typeof setJoyActive === 'function') {
       setJoyActive(false, false);
-    } else if (!isNY && typeof setJoyActive === 'function') {
-      setJoyActive(true, false);
     }
   }
 
@@ -504,8 +502,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Start Joy mode automatically on page load (behind content)
-  setJoyActive(true, false);
+  // Joy mode is OFF by default; user can toggle it manually from the footer
+  setJoyActive(false, false);
 
   joyToggle?.addEventListener('click', () => {
     const active = joyToggle.getAttribute('aria-pressed') === 'true';
