@@ -68,9 +68,16 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyTheme(idx) {
     themeIdx = idx;
     const t = themes[themeIdx];
+    const isNY = t.id === 'newyear';
     document.documentElement.setAttribute('data-theme', t.id);
     if (themeLabel) themeLabel.textContent = t.label;
-    setSnowActive(t.id === 'newyear');
+    setSnowActive(isNY);
+    // When Christmas / New Year mode is enabled, disable Joy mode automatically
+    if (isNY && typeof setJoyActive === 'function') {
+      setJoyActive(false, false);
+    } else if (!isNY && typeof setJoyActive === 'function') {
+      setJoyActive(true, false);
+    }
   }
 
   themeToggle?.addEventListener('click', () => {
