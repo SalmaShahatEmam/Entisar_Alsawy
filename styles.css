@@ -2122,6 +2122,21 @@ button, input, textarea { font-family: inherit; }
   transform: scale(1.05);
 }
 
+/* Book page-flip sheet animation */
+.book-flip-sheet {
+  opacity: 0;
+  transform-origin: 55px 54px;
+  pointer-events: none;
+}
+.floating-book.flipping .book-flip-sheet {
+  animation: pageFlipSheet 0.58s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+}
+@keyframes pageFlipSheet {
+  0%   { opacity: 0.96; transform: scaleX(1) skewY(0deg); }
+  45%  { opacity: 1;    transform: scaleX(0.08) skewY(-14deg); }
+  100% { opacity: 0;    transform: scaleX(-1) skewY(0deg); }
+}
+
 .book-bubble {
   position: absolute;
   top: -34px;
@@ -2184,10 +2199,11 @@ button, input, textarea { font-family: inherit; }
 }
 
 @keyframes cupSip {
-  0%   { transform: rotate(0deg) translateY(0); }
-  25%  { transform: rotate(-14deg) translateY(-8px) scale(1.08); }
-  55%  { transform: rotate(9deg) translateY(-4px) scale(1.04); }
-  100% { transform: rotate(0deg) translateY(0); }
+  0%   { transform: rotate(0deg) translateY(0) scale(1); }
+  28%  { transform: rotate(-18deg) translateY(-28px) scale(1.09); }
+  58%  { transform: rotate(-16deg) translateY(-24px) scale(1.08); }
+  84%  { transform: rotate(6deg) translateY(2px) scale(0.98); }
+  100% { transform: rotate(0deg) translateY(0) scale(1); }
 }
 
 .steam {

@@ -512,7 +512,100 @@ document.addEventListener('DOMContentLoaded', () => {
     setJoyActive(!active, !active);
   });
 
-  // 15. Interactive Floating Book Icon (Opens, glows & shows rotating quote bubble)
+  // Lightweight Web Audio API sound effects (no external audio files needed)
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playPageFlipSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const dur = 0.24;
+    const bufferSize = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const t = i / bufferSize;
+      const env = Math.sin(t * Math.PI) * (1 - t * 0.35);
+      data[i] = (Math.random() * 2 - 1) * env * 0.55;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + dur * 0.55);
+    filter.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + dur);
+    filter.Q.value = 1.2;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    noise.connect(filter).connect(gain).connect(ctx.destination);
+    noise.start();
+  }
+
+  function playCupClinkSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Soft ceramic "tek" + warm lift pop
+    [980, 1480].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.045);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.88, now + i * 0.045 + 0.09);
+      gain.gain.setValueAtTime(0.001, now + i * 0.045);
+      gain.gain.linearRampToValueAtTime(i === 0 ? 0.22 : 0.14, now + i * 0.045 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.12);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + i * 0.045);
+      osc.stop(now + i * 0.045 + 0.13);
+    });
+  }
+
+  function playLampSound(lit) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    if (lit) {
+      // Magical warm "idea ding" chime (two gentle rising bell notes)
+      [587.33, 880, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const start = now + i * 0.055;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(i === 2 ? 0.1 : 0.14, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.45);
+      });
+    } else {
+      // Soft switch-off click
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.07);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+  }
+
+  // 15. Interactive Floating Book Icon (Opens, flips page with sound & shows rotating quote bubble)
   const floatingBook = document.getElementById('floatingBook');
   const bookBubble = document.getElementById('bookBubble');
   const bookHint = document.getElementById('bookHint');
@@ -526,9 +619,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let bookQuoteIdx = 0;
 
   floatingBook?.addEventListener('click', () => {
+    playPageFlipSound();
     const isOpen = floatingBook.classList.toggle('is-open');
     floatingBook.setAttribute('aria-expanded', String(isOpen));
     if (isOpen) {
+      floatingBook.classList.remove('flipping');
+      void floatingBook.offsetWidth;
+      floatingBook.classList.add('flipping');
       if (bookBubble) {
         bookBubble.textContent = bookQuotes[bookQuoteIdx];
         bookBubble.hidden = false;
@@ -536,12 +633,13 @@ document.addEventListener('DOMContentLoaded', () => {
       bookQuoteIdx = (bookQuoteIdx + 1) % bookQuotes.length;
       if (bookHint) bookHint.textContent = 'اضغط لإغلاق الكتاب 💡';
     } else {
+      floatingBook.classList.remove('flipping');
       if (bookBubble) bookBubble.hidden = true;
       if (bookHint) bookHint.textContent = 'اضغط على الكتاب لفتحه ✨';
     }
   });
 
-  // 16. Interactive Floating Coffee Cup (Sip animation + warm bubble + hearts)
+  // 16. Interactive Floating Coffee Cup (Lift & sip animation + "tek" sound + warm bubble + hearts)
   const floatingCoffee = document.getElementById('floatingCoffee');
   const coffeeBubble = document.getElementById('coffeeBubble');
   const coffeeHearts = document.getElementById('coffeeHearts');
@@ -555,6 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let coffeeHideTimer = null;
 
   floatingCoffee?.addEventListener('click', () => {
+    playCupClinkSound();
     floatingCoffee.classList.remove('sip');
     void floatingCoffee.offsetWidth;
     floatingCoffee.classList.add('sip');
@@ -578,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 17. Interactive Awareness Lightbulb (Right side)
+  // 17. Interactive Awareness Lightbulb (Right side — warm chime sound!)
   const floatingLamp = document.getElementById('floatingLamp');
   const lampHint = document.getElementById('lampHint');
   const lampThoughts = [
@@ -591,6 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   floatingLamp?.addEventListener('click', () => {
     const lit = floatingLamp.classList.toggle('is-lit');
+    playLampSound(lit);
     floatingLamp.setAttribute('aria-pressed', String(lit));
     if (lit) {
       lampHint.textContent = lampThoughts[lampIdx];
