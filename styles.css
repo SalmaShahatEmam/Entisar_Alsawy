@@ -2456,91 +2456,90 @@ button, input, textarea { font-family: inherit; }
   gap: 14px;
 }
 
-.puzzle-grid {
+/* 6-Piece Real Image Jigsaw Puzzle (3 × 2) */
+.puzzle-grid.image-puzzle {
+  direction: ltr;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  padding: 16px;
-  background: var(--bg);
-  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-  background-size: 18px 18px;
-  border: 2px dashed var(--olive);
-  border-radius: 26px;
-}
-
-.puzzle-piece {
-  position: relative;
-  min-height: 118px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 2.5px solid var(--border);
-  border-radius: 20px;
-  padding: 14px 12px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  text-align: right;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-}
-
-.puzzle-piece:hover {
-  transform: translateY(-4px) rotate(-1deg);
-  border-color: var(--olive);
-  box-shadow: var(--shadow-md);
-}
-
-.puzzle-piece.selected {
-  border-color: var(--coral);
-  background: rgba(255, 72, 72, 0.08);
-  transform: scale(1.05) rotate(1.5deg);
-  box-shadow: 0 12px 28px rgba(255, 72, 72, 0.22);
-}
-
-.puzzle-piece.correct {
-  border-color: var(--sage);
-  background: rgba(31, 122, 83, 0.09);
-}
-
-.puzzle-piece-top {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+  padding: 12px;
+  aspect-ratio: 3 / 2.2;
   width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  max-width: 470px;
+  margin: 0 auto;
+  background: var(--bg);
+  border: 2.5px dashed var(--olive);
+  border-radius: 26px;
+  transition: gap 0.45s ease, padding 0.45s ease, border-style 0.3s ease;
 }
 
-.piece-num {
-  width: 26px;
-  height: 26px;
+.puzzle-grid.image-puzzle.solved {
+  gap: 0px;
+  padding: 0px;
+  border-style: solid;
+  border-color: var(--sage);
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(31, 122, 83, 0.24);
+}
+
+.puzzle-tile {
+  position: relative;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  padding: 0;
+  cursor: grab;
+  overflow: hidden;
+  background-image: url('assets/art-irises.jpg');
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 14px rgba(29, 26, 20, 0.16);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, border-radius 0.4s, box-shadow 0.2s;
+}
+.puzzle-tile:active { cursor: grabbing; }
+.puzzle-tile:hover {
+  transform: scale(1.03);
+  z-index: 3;
+  border-color: var(--sun);
+}
+.puzzle-tile.selected {
+  transform: scale(1.06) rotate(-1.5deg);
+  border-color: var(--coral);
+  box-shadow: 0 12px 26px rgba(255, 72, 72, 0.35);
+  z-index: 5;
+}
+.puzzle-tile.correct {
+  border-color: rgba(31, 122, 83, 0.85);
+}
+.puzzle-grid.image-puzzle.solved .puzzle-tile {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.tile-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--bg-alt);
-  color: var(--ink);
+  background: rgba(29, 26, 20, 0.72);
+  color: #fbe9d2;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   display: grid;
   place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  transition: opacity 0.3s ease;
 }
-.puzzle-piece.correct .piece-num {
+.puzzle-tile.correct .tile-badge {
   background: var(--sage);
   color: #fff;
 }
-
-.piece-check {
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--sage);
+.puzzle-grid.image-puzzle.solved .tile-badge {
   opacity: 0;
-  transition: opacity 0.2s;
-}
-.puzzle-piece.correct .piece-check { opacity: 1; }
-
-.piece-label {
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.4;
 }
 
 .puzzle-status {

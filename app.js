@@ -940,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 19. Interactive Thought Puzzle ("بساعدك في ترتيب أفكارك")
+  // 19. Interactive 6-Piece Image Jigsaw Puzzle (Van Gogh Irises — Click or Drag & Drop!)
   const puzzleGrid = document.getElementById('puzzleGrid');
   const puzzleStatus = document.getElementById('puzzleStatus');
   const puzzleCount = document.getElementById('puzzleCount');
@@ -948,66 +948,99 @@ document.addEventListener('DOMContentLoaded', () => {
   const puzzleShuffleBtn = document.getElementById('puzzleShuffleBtn');
 
   if (puzzleGrid) {
-    const solvedOrder = [
-      { id: 1, text: 'ألاحظ مشاعري بهدوء' },
-      { id: 2, text: 'أسمّي احتياجي الحقيقي' },
-      { id: 3, text: 'أهدّي نفسي قبل الرد' },
-      { id: 4, text: 'أحط حدودي بلطف' },
-      { id: 5, text: 'أتواصل بوضوح وصدق' },
-      { id: 6, text: 'أوصل للاتزان النفسي' },
-    ];
+    // 3 columns x 2 rows = 6 real image tiles
+    const pieces = [0, 1, 2, 3, 4, 5];
     let current = [];
     let selectedSlot = null;
+    let dragSlot = null;
     let autoSolveTimer = null;
+
+    function bgPosFor(pieceId) {
+      const col = pieceId % 3;
+      const row = Math.floor(pieceId / 3);
+      return `${col * 50}% ${row * 100}%`;
+    }
 
     function shufflePuzzle() {
       clearInterval(autoSolveTimer);
       selectedSlot = null;
-      current = [...solvedOrder].sort(() => Math.random() - 0.5);
-      // Ensure it's not already solved on shuffle
-      if (current.every((item, idx) => item.id === idx + 1)) {
+      current = [...pieces].sort(() => Math.random() - 0.5);
+      if (current.every((id, idx) => id === idx)) {
         [current[0], current[1]] = [current[1], current[0]];
       }
-      renderPuzzle();
+      renderPuzzle(false);
+    }
+
+    function swapSlots(a, b) {
+      if (a === b || a === null || b === null) return;
+      [current[a], current[b]] = [current[b], current[a]];
+      const placedRight = current[a] === a || current[b] === b;
+      const solved = current.every((id, idx) => id === idx);
+      if (solved) {
+        playLampSound(true);
+      } else if (placedRight) {
+        playCupClinkSound();
+      }
+      renderPuzzle(true);
     }
 
     function renderPuzzle() {
       let correctTotal = 0;
-      puzzleGrid.innerHTML = current.map((item, idx) => {
-        const isCorrect = item.id === idx + 1;
+      const solvedCheck = current.every((id, idx) => id === idx);
+      puzzleGrid.classList.toggle('solved', solvedCheck);
+
+      puzzleGrid.innerHTML = current.map((pieceId, slot) => {
+        const isCorrect = pieceId === slot;
         if (isCorrect) correctTotal++;
         return `
-          <button type="button" class="puzzle-piece ${isCorrect ? 'correct' : ''} ${selectedSlot === idx ? 'selected' : ''}" data-slot="${idx}">
-            <span class="puzzle-piece-top">
-              <span class="piece-num">${item.id}</span>
-              <span class="piece-check">✓</span>
-            </span>
-            <span class="piece-label">${item.text}</span>
+          <button
+            type="button"
+            class="puzzle-tile ${isCorrect ? 'correct' : ''} ${selectedSlot === slot ? 'selected' : ''}"
+            data-slot="${slot}"
+            draggable="${!solvedCheck}"
+            style="background-position: ${bgPosFor(pieceId)};"
+            aria-label="قطعة ${pieceId + 1}"
+          >
+            <span class="tile-badge">${isCorrect ? '✓' : pieceId + 1}</span>
           </button>
         `;
       }).join('');
 
       puzzleCount.textContent = `${correctTotal} / 6`;
-      const solved = correctTotal === 6;
-      puzzleStatus.classList.toggle('solved', solved);
-      puzzleStatus.textContent = solved
-        ? 'برافو! أفكارك اترتبت والصورة بقت أوضح بكتير 💛'
+      puzzleStatus.classList.toggle('solved', solvedCheck);
+      puzzleStatus.textContent = solvedCheck
+        ? 'برافو! اكتملت لوحة السوسن وترتّبت أفكارك 💛'
         : selectedSlot !== null
-          ? 'اختر قطعة تانية عشان تبدّل مكانها معاها ⇄'
-          : 'اضغط على أي قطعتين لتبديل مكانهما بالترتيب الصحيح (1 ← 6)';
+          ? 'اختر قطعة تانية للتبديل معاها ⇄'
+          : 'اسحب أي قطعة أو اضغط على قطعتين لتبديل مكانهما';
 
-      puzzleGrid.querySelectorAll('.puzzle-piece').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const slot = Number(btn.dataset.slot);
+      puzzleGrid.querySelectorAll('.puzzle-tile').forEach((tile) => {
+        const slot = Number(tile.dataset.slot);
+
+        tile.addEventListener('click', () => {
+          if (solvedCheck) return;
           if (selectedSlot === null) {
             selectedSlot = slot;
+            renderPuzzle();
           } else if (selectedSlot === slot) {
             selectedSlot = null;
+            renderPuzzle();
           } else {
-            [current[selectedSlot], current[slot]] = [current[slot], current[selectedSlot]];
+            const first = selectedSlot;
             selectedSlot = null;
+            swapSlots(first, slot);
           }
-          renderPuzzle();
+        });
+
+        tile.addEventListener('dragstart', () => { dragSlot = slot; });
+        tile.addEventListener('dragover', (e) => { e.preventDefault(); });
+        tile.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (dragSlot !== null && dragSlot !== slot) {
+            selectedSlot = null;
+            swapSlots(dragSlot, slot);
+          }
+          dragSlot = null;
         });
       });
     }
@@ -1018,15 +1051,13 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedSlot = null;
       let step = 0;
       autoSolveTimer = setInterval(() => {
-        if (step >= solvedOrder.length) {
+        if (step >= pieces.length) {
           clearInterval(autoSolveTimer);
           return;
         }
-        const targetId = step + 1;
-        const pos = current.findIndex((item) => item.id === targetId);
+        const pos = current.indexOf(step);
         if (pos !== step) {
-          [current[step], current[pos]] = [current[pos], current[step]];
-          renderPuzzle();
+          swapSlots(step, pos);
         }
         step++;
       }, 320);
