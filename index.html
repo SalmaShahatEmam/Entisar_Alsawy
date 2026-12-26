@@ -224,24 +224,48 @@
 
         <!-- Interactive Floating Book & Coffee Cup Props -->
         <div class="hero-interactive-props" aria-label="عناصر تفاعلية">
-          <!-- Floating 3D Book that opens & glows with a quote -->
+          <!-- Floating Illustrated Book Icon (matching Lamp & Cup style) -->
           <button type="button" class="floating-book" id="floatingBook" aria-expanded="false" aria-label="اضغط لفتح الكتاب وإظهار جملة ملهمة">
             <span class="book-glow" aria-hidden="true"></span>
+            <span class="book-bubble" id="bookBubble" hidden>من حقي أكون بخير.. واطلب الدعم وقت ما أحتاج.</span>
             <span class="book-sparkles" aria-hidden="true">
               <i>✦</i><i>✧</i><i>✦</i><i>⋆</i>
             </span>
-            <span class="book-3d-wrap">
-              <span class="book-page-right">
-                <span class="page-eyebrow">رسالة لك</span>
-                <span class="page-quote" id="bookQuote">من حقي أكون بخير.. واطلب الدعم وقت ما أحتاج.</span>
-                <span class="page-lamp" aria-hidden="true">💡</span>
-              </span>
-              <span class="book-cover-front">
-                <span class="cover-star">✦</span>
-                <span class="cover-name">برشامة طبطبة</span>
-                <span class="cover-sub">اضغط للفتح</span>
-              </span>
-            </span>
+            <svg class="book-svg" viewBox="0 0 110 100" width="94" height="86" aria-hidden="true">
+              <!-- Closed Book State -->
+              <g class="book-closed-art">
+                <!-- Back pages edge -->
+                <path d="M24 22 H84 V78 H24 Z" fill="#fffdf6" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" />
+                <line x1="28" y1="72" x2="80" y2="72" stroke="#d9c6a3" stroke-width="2" />
+                <!-- Cover -->
+                <path d="M26 16 H82 C85 16, 88 19, 88 22 V72 H26 C22 72, 20 74, 20 77 V22 C20 19, 22 16, 26 16 Z" fill="#7b6808" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" />
+                <!-- Spine -->
+                <path d="M20 22 C20 19, 23 16, 27 16 H32 V72 H26 C22 72, 20 74, 20 77 Z" fill="#5c4e05" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" />
+                <!-- Gold Emblem on cover -->
+                <rect x="40" y="30" width="36" height="22" rx="5" fill="#f5c84c" stroke="#1d1a14" stroke-width="2.5" />
+                <path d="M58 35 L60 40 L65 41 L60 42 L58 47 L56 42 L51 41 L56 40 Z" fill="#1d1a14" />
+                <!-- Red ribbon bookmark -->
+                <path d="M62 72 V88 L67 83 L72 88 V72 Z" fill="#ff4848" stroke="#1d1a14" stroke-width="2.4" stroke-linejoin="round" />
+                <!-- Bottom rounded page edge -->
+                <path d="M20 77 C20 82, 24 84, 28 84 H86 C86 78, 86 74, 86 72 H26 C22 72, 20 74, 20 77 Z" fill="#fffdf6" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" />
+              </g>
+              <!-- Open Book State (glows when clicked!) -->
+              <g class="book-open-art">
+                <!-- Outer cover -->
+                <path d="M8 26 L55 34 L102 26 V78 L55 86 L8 78 Z" fill="#7b6808" stroke="#1d1a14" stroke-width="3" stroke-linejoin="round" />
+                <!-- Left page -->
+                <path d="M13 22 Q34 18 55 30 V80 Q34 70 13 74 Z" fill="#fffdf6" stroke="#1d1a14" stroke-width="2.8" stroke-linejoin="round" />
+                <!-- Right page -->
+                <path d="M97 22 Q76 18 55 30 V80 Q76 70 97 74 Z" fill="#fff9e2" stroke="#1d1a14" stroke-width="2.8" stroke-linejoin="round" />
+                <!-- Text lines -->
+                <path d="M22 38 H46 M22 48 H44 M22 58 H40" stroke="#7b6808" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M64 38 H88 M64 48 H86 M64 58 H80" stroke="#7b6808" stroke-width="2.4" stroke-linecap="round" />
+                <!-- Bookmark ribbon -->
+                <path d="M55 30 V88 L59 83 L63 88 V32" fill="#ff4848" stroke="#1d1a14" stroke-width="2" stroke-linejoin="round" />
+                <!-- Tiny golden sparkle above spine -->
+                <path d="M55 6 L57 12 L63 14 L57 16 L55 22 L53 16 L47 14 L53 12 Z" fill="#f5c84c" stroke="#1d1a14" stroke-width="1.8" stroke-linejoin="round" />
+              </g>
+            </svg>
             <span class="prop-hint" id="bookHint">اضغط على الكتاب لفتحه ✨</span>
           </button>
 

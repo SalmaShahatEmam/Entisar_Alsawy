@@ -512,16 +512,16 @@ document.addEventListener('DOMContentLoaded', () => {
     setJoyActive(!active, !active);
   });
 
-  // 15. Interactive Floating Book (Opens & glows with a rotating quote)
+  // 15. Interactive Floating Book Icon (Opens, glows & shows rotating quote bubble)
   const floatingBook = document.getElementById('floatingBook');
-  const bookQuote = document.getElementById('bookQuote');
+  const bookBubble = document.getElementById('bookBubble');
   const bookHint = document.getElementById('bookHint');
   const bookQuotes = [
-    'من حقي أكون بخير.. واطلب الدعم وقت ما أحتاج.',
-    'الهدوء قوة، ووضع الحدود الصحية احترام للنفس.',
-    'ألمك حقيقي، وشفاؤك أمل ممكن في كل يوم جديد.',
-    'كل بداية كبيرة بتبدأ بخطوة واحدة هادية وصادقة.',
-    'صباح الخير أيها العالم.. أنا إنسان جميل.',
+    'من حقي أكون بخير.. واطلب الدعم وقت ما أحتاج 💛',
+    'الهدوء قوة، ووضع الحدود الصحية احترام للنفس ✨',
+    'ألمك حقيقي، وشفاؤك أمل ممكن في كل يوم جديد 🌿',
+    'كل بداية كبيرة بتبدأ بخطوة واحدة هادية وصادقة 🤍',
+    'صباح الخير أيها العالم.. أنا إنسان جميل ☀️',
   ];
   let bookQuoteIdx = 0;
 
@@ -529,11 +529,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOpen = floatingBook.classList.toggle('is-open');
     floatingBook.setAttribute('aria-expanded', String(isOpen));
     if (isOpen) {
-      bookQuote.textContent = bookQuotes[bookQuoteIdx];
+      if (bookBubble) {
+        bookBubble.textContent = bookQuotes[bookQuoteIdx];
+        bookBubble.hidden = false;
+      }
       bookQuoteIdx = (bookQuoteIdx + 1) % bookQuotes.length;
-      bookHint.textContent = 'اضغط لإغلاق الكتاب 💡';
+      if (bookHint) bookHint.textContent = 'اضغط لإغلاق الكتاب 💡';
     } else {
-      bookHint.textContent = 'اضغط على الكتاب لفتحه ✨';
+      if (bookBubble) bookBubble.hidden = true;
+      if (bookHint) bookHint.textContent = 'اضغط على الكتاب لفتحه ✨';
     }
   });
 
