@@ -2456,7 +2456,111 @@ button, input, textarea { font-family: inherit; }
   gap: 14px;
 }
 
-/* 6-Piece Real Image Jigsaw Puzzle (3 × 2) */
+/* Puzzle Game HUD, Levels, Peek Overlay & Confetti */
+.puzzle-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 470px;
+  width: 100%;
+  margin: 0 auto;
+}
+.puzzle-levels {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.puzzle-lvl {
+  background: var(--bg-alt);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s, color 0.2s;
+}
+.puzzle-lvl:hover { transform: translateY(-1px); }
+.puzzle-lvl.active {
+  background: var(--olive);
+  color: #fff;
+  border-color: var(--olive);
+}
+
+.puzzle-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.puzzle-stats strong {
+  font-family: var(--font-mono);
+  color: var(--olive);
+}
+.puzzle-peek-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.puzzle-peek-btn:hover { background: var(--sun); color: #1d1a14; }
+
+.puzzle-board-wrap {
+  position: relative;
+  max-width: 470px;
+  width: 100%;
+  margin: 0 auto;
+}
+.puzzle-peek-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 26px;
+  border: 3px solid var(--sun);
+  opacity: 0.94;
+  z-index: 10;
+  pointer-events: none;
+  animation: popIn 0.2s ease;
+}
+.puzzle-peek-overlay[hidden] { display: none; }
+
+.puzzle-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 12;
+  border-radius: 26px;
+}
+.confetti-bit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 18px;
+  animation: confettiBurst 1.1s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+@keyframes confettiBurst {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) scale(1.15) rotate(260deg); }
+}
+
+.score-sep { opacity: 0.45; }
+
+/* 6-Piece / 9-Piece Real Image Jigsaw Puzzle */
 .puzzle-grid.image-puzzle {
   direction: ltr;
   display: grid;
@@ -2472,6 +2576,11 @@ button, input, textarea { font-family: inherit; }
   border: 2.5px dashed var(--olive);
   border-radius: 26px;
   transition: gap 0.45s ease, padding 0.45s ease, border-style 0.3s ease;
+}
+.puzzle-grid.image-puzzle.cols-3x3 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  aspect-ratio: 1 / 1;
 }
 
 .puzzle-grid.image-puzzle.solved {

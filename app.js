@@ -940,51 +940,148 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 19. Interactive 6-Piece Image Jigsaw Puzzle (Van Gogh Irises — Click or Drag & Drop!)
+  // 19. Interactive Puzzle Game (3 Van Gogh Levels, Moves, Timer, Best Score, Peek & Confetti!)
   const puzzleGrid = document.getElementById('puzzleGrid');
   const puzzleStatus = document.getElementById('puzzleStatus');
   const puzzleCount = document.getElementById('puzzleCount');
+  const puzzleBest = document.getElementById('puzzleBest');
+  const puzzleMovesEl = document.getElementById('puzzleMoves');
+  const puzzleTimerEl = document.getElementById('puzzleTimer');
+  const puzzlePeekBtn = document.getElementById('puzzlePeekBtn');
+  const puzzlePeekImg = document.getElementById('puzzlePeekImg');
+  const puzzleConfetti = document.getElementById('puzzleConfetti');
+  const puzzleArtCredit = document.getElementById('puzzleArtCredit');
   const puzzleSolveBtn = document.getElementById('puzzleSolveBtn');
   const puzzleShuffleBtn = document.getElementById('puzzleShuffleBtn');
+  const puzzleNextBtn = document.getElementById('puzzleNextBtn');
+  const puzzleLvlBtns = document.querySelectorAll('.puzzle-lvl');
 
   if (puzzleGrid) {
-    // 3 columns x 2 rows = 6 real image tiles
-    const pieces = [0, 1, 2, 3, 4, 5];
+    const levels = [
+      { name: 'Irises', src: 'assets/art-irises.jpg', cols: 3, rows: 2, credit: '🎨 لوحة: <strong>Irises</strong> — Vincent van Gogh (Public Domain · The Met)' },
+      { name: 'Sunflowers', src: 'assets/art-sunflowers.jpg', cols: 3, rows: 2, credit: '🎨 لوحة: <strong>Sunflowers</strong> — Vincent van Gogh, 1887 (The Met)' },
+      { name: 'Cypresses', src: 'assets/art-cypresses.jpg', cols: 3, rows: 3, credit: '🎨 لوحة: <strong>Wheat Field with Cypresses</strong> — Vincent van Gogh, 1889 (The Met)' },
+    ];
+    let levelIdx = 0;
     let current = [];
     let selectedSlot = null;
     let dragSlot = null;
     let autoSolveTimer = null;
+    let moves = 0;
+    let seconds = 0;
+    let timerId = null;
+    let started = false;
+    let peekTimer = null;
 
-    function bgPosFor(pieceId) {
-      const col = pieceId % 3;
-      const row = Math.floor(pieceId / 3);
-      return `${col * 50}% ${row * 100}%`;
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    function startTimerIfNeeded() {
+      if (started) return;
+      started = true;
+      timerId = setInterval(() => {
+        seconds += 1;
+        if (puzzleTimerEl) puzzleTimerEl.textContent = fmtTime(seconds);
+      }, 1000);
+    }
+
+    function updateBestDisplay() {
+      const best = localStorage.getItem(`entesar_puzzle_best_${levelIdx}`);
+      if (puzzleBest) puzzleBest.textContent = best ? `أفضل نتيجة: ${best} حركة` : 'أفضل نتيجة: —';
+    }
+
+    function fireConfetti() {
+      if (!puzzleConfetti) return;
+      const icons = ['✨', '💛', '🎉', '🌿', '⭐', '🤍'];
+      for (let i = 0; i < 18; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        bit.textContent = icons[i % icons.length];
+        const angle = (Math.PI * 2 * i) / 18;
+        const dist = 90 + Math.random() * 110;
+        bit.style.setProperty('--cx', `${Math.cos(angle) * dist}px`);
+        bit.style.setProperty('--cy', `${Math.sin(angle) * dist}px`);
+        puzzleConfetti.appendChild(bit);
+        setTimeout(() => bit.remove(), 1150);
+      }
+    }
+
+    function bgPosFor(pieceId, cols, rows) {
+      const col = pieceId % cols;
+      const row = Math.floor(pieceId / cols);
+      const x = cols > 1 ? (col / (cols - 1)) * 100 : 0;
+      const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
+      return `${x}% ${y}%`;
+    }
+
+    function loadLevel(idx) {
+      levelIdx = idx;
+      const lv = levels[levelIdx];
+      puzzleLvlBtns.forEach((b, i) => b.classList.toggle('active', i === levelIdx));
+      puzzleGrid.classList.toggle('cols-3x3', lv.rows === 3);
+      if (puzzlePeekImg) puzzlePeekImg.src = lv.src;
+      if (puzzleArtCredit) puzzleArtCredit.innerHTML = lv.credit;
+      updateBestDisplay();
+      shufflePuzzle();
     }
 
     function shufflePuzzle() {
       clearInterval(autoSolveTimer);
+      stopTimer();
+      started = false;
+      moves = 0;
+      seconds = 0;
       selectedSlot = null;
-      current = [...pieces].sort(() => Math.random() - 0.5);
+      if (puzzleMovesEl) puzzleMovesEl.textContent = '0';
+      if (puzzleTimerEl) puzzleTimerEl.textContent = '00:00';
+      if (puzzleNextBtn) puzzleNextBtn.hidden = true;
+
+      const total = levels[levelIdx].cols * levels[levelIdx].rows;
+      current = Array.from({ length: total }, (_, i) => i).sort(() => Math.random() - 0.5);
       if (current.every((id, idx) => id === idx)) {
         [current[0], current[1]] = [current[1], current[0]];
       }
-      renderPuzzle(false);
+      renderPuzzle();
     }
 
-    function swapSlots(a, b) {
+    function swapSlots(a, b, countMove = true) {
       if (a === b || a === null || b === null) return;
+      if (countMove) {
+        startTimerIfNeeded();
+        moves += 1;
+        if (puzzleMovesEl) puzzleMovesEl.textContent = String(moves);
+      }
       [current[a], current[b]] = [current[b], current[a]];
       const placedRight = current[a] === a || current[b] === b;
       const solved = current.every((id, idx) => id === idx);
       if (solved) {
+        stopTimer();
         playLampSound(true);
+        fireConfetti();
+        if (countMove) {
+          const key = `entesar_puzzle_best_${levelIdx}`;
+          const prev = Number(localStorage.getItem(key) || Infinity);
+          if (moves < prev) localStorage.setItem(key, String(moves));
+          updateBestDisplay();
+        }
+        if (puzzleNextBtn) puzzleNextBtn.hidden = false;
       } else if (placedRight) {
         playCupClinkSound();
       }
-      renderPuzzle(true);
+      renderPuzzle();
     }
 
     function renderPuzzle() {
+      const lv = levels[levelIdx];
+      const total = lv.cols * lv.rows;
       let correctTotal = 0;
       const solvedCheck = current.every((id, idx) => id === idx);
       puzzleGrid.classList.toggle('solved', solvedCheck);
@@ -998,7 +1095,7 @@ document.addEventListener('DOMContentLoaded', () => {
             class="puzzle-tile ${isCorrect ? 'correct' : ''} ${selectedSlot === slot ? 'selected' : ''}"
             data-slot="${slot}"
             draggable="${!solvedCheck}"
-            style="background-position: ${bgPosFor(pieceId)};"
+            style="background-image: url('${lv.src}'); background-size: ${lv.cols * 100}% ${lv.rows * 100}%; background-position: ${bgPosFor(pieceId, lv.cols, lv.rows)};"
             aria-label="قطعة ${pieceId + 1}"
           >
             <span class="tile-badge">${isCorrect ? '✓' : pieceId + 1}</span>
@@ -1006,10 +1103,10 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }).join('');
 
-      puzzleCount.textContent = `${correctTotal} / 6`;
+      puzzleCount.textContent = `${correctTotal} / ${total}`;
       puzzleStatus.classList.toggle('solved', solvedCheck);
       puzzleStatus.textContent = solvedCheck
-        ? 'برافو! اكتملت لوحة السوسن وترتّبت أفكارك 💛'
+        ? `برافو! أنهيت لوحة ${lv.name} في ${moves} حركة و${fmtTime(seconds)} 💛`
         : selectedSlot !== null
           ? 'اختر قطعة تانية للتبديل معاها ⇄'
           : 'اسحب أي قطعة أو اضغط على قطعتين لتبديل مكانهما';
@@ -1028,7 +1125,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else {
             const first = selectedSlot;
             selectedSlot = null;
-            swapSlots(first, slot);
+            swapSlots(first, slot, true);
           }
         });
 
@@ -1038,12 +1135,27 @@ document.addEventListener('DOMContentLoaded', () => {
           e.preventDefault();
           if (dragSlot !== null && dragSlot !== slot) {
             selectedSlot = null;
-            swapSlots(dragSlot, slot);
+            swapSlots(dragSlot, slot, true);
           }
           dragSlot = null;
         });
       });
     }
+
+    puzzleLvlBtns.forEach((btn) => {
+      btn.addEventListener('click', () => loadLevel(Number(btn.dataset.level)));
+    });
+
+    puzzlePeekBtn?.addEventListener('click', () => {
+      if (!puzzlePeekImg) return;
+      puzzlePeekImg.hidden = false;
+      clearTimeout(peekTimer);
+      peekTimer = setTimeout(() => { puzzlePeekImg.hidden = true; }, 1600);
+    });
+
+    puzzleNextBtn?.addEventListener('click', () => {
+      loadLevel((levelIdx + 1) % levels.length);
+    });
 
     puzzleShuffleBtn?.addEventListener('click', shufflePuzzle);
     puzzleSolveBtn?.addEventListener('click', () => {
@@ -1051,18 +1163,18 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedSlot = null;
       let step = 0;
       autoSolveTimer = setInterval(() => {
-        if (step >= pieces.length) {
+        if (step >= current.length) {
           clearInterval(autoSolveTimer);
           return;
         }
         const pos = current.indexOf(step);
         if (pos !== step) {
-          swapSlots(step, pos);
+          swapSlots(step, pos, false);
         }
         step++;
-      }, 320);
+      }, 280);
     });
 
-    shufflePuzzle();
+    loadLevel(0);
   }
 });

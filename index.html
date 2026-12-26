@@ -412,9 +412,28 @@
           <span class="corner-sticker corner-star" aria-hidden="true">✨</span>
 
           <div class="puzzle-stage">
-            <div class="puzzle-grid image-puzzle" id="puzzleGrid" aria-label="بازل صورة فنية من 6 قطع لترتيب الأفكار">
-              <!-- Populated by JS with 6 real jigsaw image tiles -->
+            <!-- Game HUD: Levels, Moves, Timer & Preview Hint -->
+            <div class="puzzle-hud" aria-label="لوحة معلومات لعبة البازل">
+              <div class="puzzle-levels" role="tablist" aria-label="مستويات البازل">
+                <button type="button" class="puzzle-lvl active" data-level="0">1 · Irises</button>
+                <button type="button" class="puzzle-lvl" data-level="1">2 · Sunflowers</button>
+                <button type="button" class="puzzle-lvl" data-level="2">3 · Cypresses</button>
+              </div>
+              <div class="puzzle-stats">
+                <span>الحركات: <strong id="puzzleMoves">0</strong></span>
+                <span>الوقت: <strong id="puzzleTimer">00:00</strong></span>
+                <button type="button" class="puzzle-peek-btn" id="puzzlePeekBtn" title="إظهار الصورة الأصلية للحظة">👁️ تلميح</button>
+              </div>
             </div>
+
+            <div class="puzzle-board-wrap">
+              <div class="puzzle-grid image-puzzle" id="puzzleGrid" aria-label="لعبة بازل فنية تفاعلية">
+                <!-- Populated by JS -->
+              </div>
+              <img src="assets/art-irises.jpg" alt="معاينة اللوحة الأصلية" class="puzzle-peek-overlay" id="puzzlePeekImg" hidden />
+              <div class="puzzle-confetti" id="puzzleConfetti" aria-hidden="true"></div>
+            </div>
+
             <div class="puzzle-status" id="puzzleStatus">
               اسحب أي قطعة أو اضغط على قطعتين لتبديل مكانهما حتى تكتمل اللوحة
             </div>
@@ -429,12 +448,15 @@
             <div class="clarity-actions">
               <button type="button" class="btn-primary" id="puzzleSolveBtn">رتّب لي أفكاري ✨</button>
               <button type="button" class="btn-secondary" id="puzzleShuffleBtn">لخبط القطع</button>
+              <button type="button" class="btn-secondary" id="puzzleNextBtn" hidden>المستوى التالي ←</button>
             </div>
             <div class="puzzle-score">
               <span>القطع في مكانها الصح:</span>
               <strong id="puzzleCount">0 / 6</strong>
+              <span class="score-sep">·</span>
+              <span id="puzzleBest">أفضل نتيجة: —</span>
             </div>
-            <p class="clarity-tip">🎨 لوحة: <strong>Irises</strong> — Vincent van Gogh (Public Domain · The Met)</p>
+            <p class="clarity-tip" id="puzzleArtCredit">🎨 لوحة: <strong>Irises</strong> — Vincent van Gogh (Public Domain · The Met)</p>
           </div>
         </div>
       </div>
