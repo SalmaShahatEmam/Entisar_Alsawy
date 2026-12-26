@@ -1,0 +1,870 @@
+// =========================================================
+// Coach Entesar Elsawy — Interactive UI & Animations
+// =========================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Scroll progress bar
+  const scrollProgress = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    scrollProgress.style.width = `${Math.min(100, Math.max(0, scrolled))}%`;
+  }, { passive: true });
+
+  // 2. Scroll reveal observer
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+  // 3. Theme cycler (Cream → Dark → Parchment)
+  const themes = [
+    { id: 'cream', label: 'دافئ' },
+    { id: 'dark', label: 'ليلي' },
+    { id: 'parchment', label: 'ورقي' },
+  ];
+  let themeIdx = 0;
+  const themeToggle = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+  themeToggle?.addEventListener('click', () => {
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.documentElement.setAttribute('data-theme', themes[themeIdx].id);
+    themeLabel.textContent = themes[themeIdx].label;
+  });
+
+  // 4. Mobile menu drawer
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  mobileMenuBtn?.addEventListener('click', () => {
+    const isOpen = mobileDrawer.classList.toggle('open');
+    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileDrawer?.querySelectorAll('a, button').forEach((el) => {
+    el.addEventListener('click', () => {
+      mobileDrawer.classList.remove('open');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // 5. Interactive A/B Self-Awareness Challenge
+  const quizData = [
+    {
+      scenario: 'موقف 1 من 3: عندما يتجاهلك شخص قريب منك أثناء نقاش صعب...',
+      a: 'أصعّد الموقف أو أرسل رسائل طويلة متتالية حتى يرد عليّ فوراً.',
+      b: 'ألاحظ توتري وأمنح نفسي مساحة هدوء، ثم أعبّر عن شعوري بوضوح لاحقاً.',
+      correct: 'B',
+      title: 'أحسنت! الاستجابة الواعية تحفظ كرامتك وتقلل التصعيد.',
+      desc: 'عندما تهدأ جهازك العصبي أولاً، تتحول من رد الفعل الدفاعي إلى تواصل صادق يضع حدوداً واضحة.',
+    },
+    {
+      scenario: 'موقف 2 من 3: عند ارتكاب خطأ بسيط في العمل أو الحياة اليومية...',
+      a: 'أقول لنفسي: أنا إنسان أتعلم، أستطيع إصلاح الموقف بهدوء دون جلد الذات.',
+      b: 'أكرر لنفسي أنني دائماً أفشل وأسترجع الموقف طوال اليوم بقلق.',
+      correct: 'A',
+      title: 'جميل جداً! اللطف مع الذات هو أساس التعافي.',
+      desc: 'النقد القاسي يستنزف طاقتك، بينما المساءلة الهادئة تفتح أمامك باب التطوير الحقيقي.',
+    },
+    {
+      scenario: 'موقف 3 من 3: عندما يطلب منك أحدهم معروفاً وأنت مرهق تماماً...',
+      a: 'أوافق رغماً عني ثم أشعر بالضيق والاستياء طوال الأسبوع.',
+      b: 'أعتذر بلطف ووضوح وأقترح وقتاً بديلاً إن أمكن.',
+      correct: 'B',
+      title: 'رائع! وضع الحدود الصحية يحمي العلاقات على المدى الطويل.',
+      desc: 'قول «لا» في الوقت المناسب يعني قول «نعم» لاتزانك النفسي وصدقك مع الآخرين.',
+    },
+  ];
+  let quizIdx = 0;
+  const quizScenario = document.getElementById('quizScenario');
+  const abCardA = document.getElementById('abCardA');
+  const abCardB = document.getElementById('abCardB');
+  const abBodyA = document.getElementById('abBodyA');
+  const abBodyB = document.getElementById('abBodyB');
+  const abBadgeA = document.getElementById('abBadgeA');
+  const abBadgeB = document.getElementById('abBadgeB');
+  const abFeedback = document.getElementById('abFeedback');
+  const abFeedbackTitle = document.getElementById('abFeedbackTitle');
+  const abFeedbackDesc = document.getElementById('abFeedbackDesc');
+  const abNextBtn = document.getElementById('abNextBtn');
+
+  function renderQuiz() {
+    const q = quizData[quizIdx];
+    quizScenario.textContent = q.scenario;
+    abBodyA.textContent = q.a;
+    abBodyB.textContent = q.b;
+    [abCardA, abCardB].forEach((c) => {
+      c.disabled = false;
+      c.classList.remove('is-right', 'is-wrong');
+    });
+    abBadgeA.textContent = '';
+    abBadgeB.textContent = '';
+    abFeedback.hidden = true;
+  }
+
+  function handleQuizChoice(choice) {
+    const q = quizData[quizIdx];
+    abCardA.disabled = true;
+    abCardB.disabled = true;
+    const isACorrect = q.correct === 'A';
+    abCardA.classList.add(isACorrect ? 'is-right' : 'is-wrong');
+    abCardB.classList.add(!isACorrect ? 'is-right' : 'is-wrong');
+    abBadgeA.textContent = isACorrect ? '✓ استجابة واعية' : '✕ نمط دفاعي';
+    abBadgeB.textContent = !isACorrect ? '✓ استجابة واعية' : '✕ نمط دفاعي';
+    abFeedbackTitle.textContent = choice === q.correct ? q.title : `ملاحظة كوتشينج: ${q.title}`;
+    abFeedbackDesc.textContent = q.desc;
+    abFeedback.hidden = false;
+  }
+
+  abCardA?.addEventListener('click', () => handleQuizChoice('A'));
+  abCardB?.addEventListener('click', () => handleQuizChoice('B'));
+  abNextBtn?.addEventListener('click', () => {
+    quizIdx = (quizIdx + 1) % quizData.length;
+    renderQuiz();
+  });
+  renderQuiz();
+
+  // 6. Auto-advancing 3-Step Coaching Loop
+  const stageData = [
+    {
+      tag: 'المرحلة 1 · الفهم والتفكيك',
+      title: 'مساحة آمنة للاستماع العميق',
+      body: 'نسمي المشاعر الحقيقية ونفصل بين الحدث الواقعي وبين القصة التي يرويها العقل أثناء الضغط.',
+      chips: ['سرية تامة', 'بدون أحكام', 'تفكيك التحديات'],
+    },
+    {
+      tag: 'المرحلة 2 · البصيرة وإعادة التأطير',
+      title: 'رؤية الصورة بوضوح جديد',
+      body: 'نكتشف الأنماط المتكررة في علاقاتك وقراراتك، ونفهم الاحتياجات غير الملبّاة خلف التوتر.',
+      chips: ['وعي بالأنماط', 'فهم الاحتياجات', 'إعادة تأطير'],
+    },
+    {
+      tag: 'المرحلة 3 · خطة عمل ومتابعة',
+      title: 'خطوات صغيرة تصنع فرقاً كبيراً',
+      body: 'تخرج من الجلسة بخطة مخصصة وتدريبات عملية قابلة للتطبيق فوراً مع متابعة مستمرة.',
+      chips: ['تدريبات عملية', 'حدود واضحة', 'اتزان مستدام'],
+    },
+  ];
+  let loopIdx = 0;
+  let loopPaused = false;
+  const loopSteps = document.querySelectorAll('.loop-step');
+  const stageTag = document.getElementById('stageTag');
+  const stageCanvas = document.getElementById('stageCanvas');
+
+  function renderLoop(idx) {
+    loopIdx = idx;
+    const d = stageData[idx];
+    loopSteps.forEach((b, i) => b.classList.toggle('active', i === idx));
+    stageTag.textContent = d.tag;
+    stageCanvas.innerHTML = `
+      <div class="stage-pill-card">
+        <strong>${d.title}</strong>
+        <p style="margin:0; opacity:0.9; font-size:14.5px;">${d.body}</p>
+      </div>
+      <div class="stage-checklist">
+        ${d.chips.map((c) => `<span>✓ ${c}</span>`).join('')}
+      </div>
+    `;
+  }
+  loopSteps.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      loopPaused = true;
+      renderLoop(Number(btn.dataset.step));
+    });
+  });
+  renderLoop(0);
+  setInterval(() => {
+    if (!loopPaused) renderLoop((loopIdx + 1) % stageData.length);
+  }, 4800);
+
+  // 7. Curved Wavy SVG Roadmap
+  const roadmapData = [
+    {
+      eyebrow: 'المحطة 1 من 5',
+      title: 'الوعي بالمشاعر وتسميتها',
+      desc: 'نتعلم كيف نلاحظ الإشارات الداخلية في اللحظة دون كبت أو تهويل، مما يمنحك هدوءاً وقدرة على الاختيار.',
+      tags: ['تنظيم المشاعر', 'الاستماع للذات', 'تهدئة القلق'],
+      exTitle: 'تمرين تطبيقي:',
+      exText: 'اسأل نفسك اليوم 3 مرات: «ماذا أشعر الآن؟ وما الذي أحتاجه حقاً في هذه اللحظة؟»',
+      offset: 100,
+    },
+    {
+      eyebrow: 'المحطة 2 من 5',
+      title: 'فهم الذات والاحتياجات',
+      desc: 'نغوص في قيمك الأساسية ومعتقداتك حول نفسك لتعرف ما يمنحك الطاقة وما يستنزفك بصمت.',
+      tags: ['اكتشاف القيم', 'اللطف مع الذات', 'رفع التقدير'],
+      exTitle: 'تمرين تطبيقي:',
+      exText: 'اكتب 3 مواقف شعرت فيها بأنك حقيقي ومرتاح، واستخرج القيمة المشتركة بينها.',
+      offset: 75,
+    },
+    {
+      eyebrow: 'المحطة 3 من 5',
+      title: 'بناء الحدود الصحية',
+      desc: 'الحدود ليست جدراناً تمنع الحب، بل جسور تحمي احترامك لنفسك وتجعل علاقاتك أكثر أماناً ووضوحاً.',
+      tags: ['قول لا بلطف', 'حماية الطاقة', 'وضوح التوقعات'],
+      exTitle: 'تمرين تطبيقي:',
+      exText: 'اختر حداً واحداً صغيراً هذا الأسبوع وعبّر عنه بجملة قصيرة ومباشرة دون اعتذار مفرط.',
+      offset: 50,
+    },
+    {
+      eyebrow: 'المحطة 4 من 5',
+      title: 'إدارة العلاقات والتواصل',
+      desc: 'نستبدل اللوم والتخمين بحوار واعٍ ومهارات تواصل واضحة تعالج جذور الخلافات وتحفظ الود.',
+      tags: ['الإنصات الفعّال', 'التعبير عن الاحتياج', 'إدارة الخلاف'],
+      exTitle: 'تمرين تطبيقي:',
+      exText: 'جرّب صياغة «أنا أشعر بـ... عندما يحدث... وأحتاج إلى...» بدلاً من «أنت دائماً...».',
+      offset: 25,
+    },
+    {
+      eyebrow: 'المحطة 5 من 5',
+      title: 'الاتزان والتعافي المستدام',
+      desc: 'نحوّل ما تعلمته إلى عادات يومية ثابتة تعينك على مواصلة الطريق بثقة ووضوح حتى في أوقات التقلب.',
+      tags: ['روتين الاتزان', 'المتابعة الذاتية', 'ثقة مستدامة'],
+      exTitle: 'تمرين تطبيقي:',
+      exText: 'خصص 10 دقائق نهاية كل أسبوع لمراجعة: ما الذي نجح معي؟ وما الخطوة الصغيرة القادمة؟',
+      offset: 0,
+    },
+  ];
+  const waveNodes = document.querySelectorAll('.wave-node');
+  const wavyActivePath = document.getElementById('wavyActivePath');
+  const roadmapCard = document.getElementById('roadmapCard');
+
+  function renderRoadmap(idx) {
+    const r = roadmapData[idx];
+    waveNodes.forEach((n, i) => {
+      n.classList.toggle('active', i === idx);
+      n.classList.toggle('passed', i < idx);
+    });
+    wavyActivePath.style.strokeDashoffset = String(r.offset);
+    roadmapCard.innerHTML = `
+      <div>
+        <span class="eyebrow">${r.eyebrow}</span>
+        <h3>${r.title}</h3>
+        <p>${r.desc}</p>
+        <div class="roadmap-tags">${r.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+      </div>
+      <div class="roadmap-exercise">
+        <strong>${r.exTitle}</strong>
+        <span>${r.exText}</span>
+      </div>
+    `;
+  }
+  waveNodes.forEach((n) => n.addEventListener('click', () => renderRoadmap(Number(n.dataset.node))));
+  renderRoadmap(0);
+
+  // 8. Interactive Breathing Widget (Bento Card 3)
+  const breathBtn = document.getElementById('breathBtn');
+  const breathCircle = document.getElementById('breathCircle');
+  const breathText = document.getElementById('breathText');
+  const breathTimer = document.getElementById('breathTimer');
+  let breathInterval = null;
+  let breathRunning = false;
+
+  breathBtn?.addEventListener('click', () => {
+    if (breathRunning) {
+      clearInterval(breathInterval);
+      breathRunning = false;
+      breathBtn.textContent = 'ابدأ التمرين';
+      breathText.textContent = 'جاهز؟';
+      breathCircle.className = 'breath-circle';
+      breathTimer.textContent = '04:00';
+      return;
+    }
+    breathRunning = true;
+    breathBtn.textContent = 'إيقاف';
+    let phase = 0; // 0 inhale, 1 hold, 2 exhale
+    let count = 4;
+    const labels = ['شهيق عميق', 'ثبات بهدوء', 'زفير بطيء'];
+    const applyPhase = () => {
+      breathText.textContent = labels[phase];
+      breathCircle.className = phase === 0 ? 'breath-circle inhale' : phase === 2 ? 'breath-circle exhale' : 'breath-circle';
+      breathTimer.textContent = `0${count}:00`;
+    };
+    applyPhase();
+    breathInterval = setInterval(() => {
+      count -= 1;
+      if (count <= 0) {
+        phase = (phase + 1) % 3;
+        count = 4;
+      }
+      applyPhase();
+    }, 1000);
+  });
+
+  // 9. FAQ Accordion
+  document.querySelectorAll('.faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const answer = item.querySelector('.faq-a');
+      const isOpen = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      answer.style.maxHeight = isOpen ? `${answer.scrollHeight}px` : '0px';
+    });
+  });
+
+  // 10. Footer Affirmation Art Canvas
+  const affirmations = [
+    { quote: '«ألمك حقيقي، وطلبك للدعم حق أصيل، وشفاؤك أمل ممكن.»', source: 'من كتاب برشامة طبطبة', bg: '#1d1a14' },
+    { quote: '«كل إنسان يمتلك القوة الداخلية لتغيير مسار حياته وبناء علاقات صحية.»', source: 'كوتش انتصار الصاوي', bg: '#5c4e05' },
+    { quote: '«الوعي هو أول خطوة حقيقية نحو التعافي واستعادة الاتزان النفسي.»', source: 'من كورس فهم الذات', bg: '#1f5a42' },
+    { quote: '«صباح الخير أيها العالم.. أنا إنسان جميل.»', source: 'رسالتنا اليومية', bg: '#b03030' },
+  ];
+  const artCanvas = document.getElementById('artCanvas');
+  const artBadge = document.getElementById('artBadge');
+  const artQuote = document.getElementById('artQuote');
+  const artSource = document.getElementById('artSource');
+  const artDots = document.querySelectorAll('#artDots button');
+
+  artDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = Number(dot.dataset.art);
+      const a = affirmations[idx];
+      artDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      artBadge.textContent = `تأمل ${idx + 1} / ${affirmations.length}`;
+      artQuote.textContent = a.quote;
+      artSource.textContent = a.source;
+      artCanvas.style.backgroundColor = a.bg;
+    });
+  });
+
+  // 11. Draggable Sticker Playground
+  const playground = document.getElementById('playground');
+  const draggables = playground?.querySelectorAll('.draggable-note, .draggable-sticker') || [];
+  draggables.forEach((el) => {
+    let dragging = false;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      const rect = el.getBoundingClientRect();
+      const parentRect = playground.getBoundingClientRect();
+      origLeft = rect.left - parentRect.left;
+      origTop = rect.top - parentRect.top;
+      startX = e.clientX;
+      startY = e.clientY;
+      el.style.right = 'auto';
+      el.style.left = `${origLeft}px`;
+      el.style.top = `${origTop}px`;
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const parentRect = playground.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(parentRect.width - el.offsetWidth, origLeft + (e.clientX - startX)));
+      const ny = Math.max(0, Math.min(parentRect.height - el.offsetHeight, origTop + (e.clientY - startY)));
+      el.style.left = `${nx}px`;
+      el.style.top = `${ny}px`;
+    });
+
+    el.addEventListener('pointerup', () => { dragging = false; });
+  });
+
+  // 12. Modals (Course & Student Auth)
+  const openModal = (id) => {
+    const m = document.getElementById(id);
+    if (m) m.hidden = false;
+  };
+  const closeModal = (id) => {
+    const m = document.getElementById(id);
+    if (m) m.hidden = true;
+  };
+  document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+  });
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => { if (e.target === bg) bg.hidden = true; });
+  });
+
+  document.getElementById('addToCartBtn')?.addEventListener('click', () => {
+    document.getElementById('cartFeedback').hidden = false;
+  });
+
+  const authTabs = document.querySelectorAll('.auth-tab');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const authNotice = document.getElementById('authNotice');
+  authTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      authTabs.forEach((t) => t.classList.toggle('active', t === tab));
+      const isLogin = tab.dataset.authTab === 'login';
+      loginForm.hidden = !isLogin;
+      registerForm.hidden = isLogin;
+      authNotice.hidden = true;
+    });
+  });
+  [loginForm, registerForm].forEach((f) => {
+    f?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      authNotice.hidden = false;
+    });
+  });
+
+  // 13. Contact Form
+  document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('formSuccess').hidden = false;
+    e.target.reset();
+  });
+
+  // 14. Joy / Crazy Mode Toggle (Inspired by uxuiopen crazy mode)
+  const joyToggle = document.getElementById('joyToggle');
+  const joyLayer = document.getElementById('joyLayer');
+  const youCursor = document.getElementById('youCursor');
+  let joyTimer = null;
+  const emojis = ['✨', '🤍', '🌿', '☀️', '💛', '🕊️', '🌸'];
+
+  const moveYouCursor = (e) => {
+    youCursor.style.left = `${e.clientX + 12}px`;
+    youCursor.style.top = `${e.clientY + 12}px`;
+  };
+
+  joyToggle?.addEventListener('click', () => {
+    const active = joyToggle.getAttribute('aria-pressed') === 'true';
+    const next = !active;
+    joyToggle.setAttribute('aria-pressed', String(next));
+    youCursor.classList.toggle('active', next);
+
+    if (next) {
+      window.addEventListener('pointermove', moveYouCursor);
+      joyTimer = setInterval(() => {
+        const s = document.createElement('span');
+        s.className = 'joy-shape';
+        s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        s.style.left = `${Math.random() * 96}%`;
+        s.style.animationDuration = `${4 + Math.random() * 4}s`;
+        joyLayer.appendChild(s);
+        setTimeout(() => s.remove(), 8200);
+      }, 360);
+    } else {
+      window.removeEventListener('pointermove', moveYouCursor);
+      clearInterval(joyTimer);
+      joyLayer.innerHTML = '';
+    }
+  });
+
+  // 15. Interactive Floating Book (Opens & glows with a rotating quote)
+  const floatingBook = document.getElementById('floatingBook');
+  const bookQuote = document.getElementById('bookQuote');
+  const bookHint = document.getElementById('bookHint');
+  const bookQuotes = [
+    'من حقي أكون بخير.. واطلب الدعم وقت ما أحتاج.',
+    'الهدوء قوة، ووضع الحدود الصحية احترام للنفس.',
+    'ألمك حقيقي، وشفاؤك أمل ممكن في كل يوم جديد.',
+    'كل بداية كبيرة بتبدأ بخطوة واحدة هادية وصادقة.',
+    'صباح الخير أيها العالم.. أنا إنسان جميل.',
+  ];
+  let bookQuoteIdx = 0;
+
+  floatingBook?.addEventListener('click', () => {
+    const isOpen = floatingBook.classList.toggle('is-open');
+    floatingBook.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      bookQuote.textContent = bookQuotes[bookQuoteIdx];
+      bookQuoteIdx = (bookQuoteIdx + 1) % bookQuotes.length;
+      bookHint.textContent = 'اضغط لإغلاق الكتاب 💡';
+    } else {
+      bookHint.textContent = 'اضغط على الكتاب لفتحه ✨';
+    }
+  });
+
+  // 16. Interactive Floating Coffee Cup (Sip animation + warm bubble + hearts)
+  const floatingCoffee = document.getElementById('floatingCoffee');
+  const coffeeBubble = document.getElementById('coffeeBubble');
+  const coffeeHearts = document.getElementById('coffeeHearts');
+  const coffeeMessages = [
+    'خذ نفساً عميقاً.. واستمتع بلحظتك ☕',
+    'روّق بالك.. كل شيء سيمر بهدوء 💛',
+    'دقيقة واحدة لنفسك بتفرق كتير ✨',
+    'قهوتك ووعيك.. بداية يوم جميل 🌿',
+  ];
+  let coffeeMsgIdx = 0;
+  let coffeeHideTimer = null;
+
+  floatingCoffee?.addEventListener('click', () => {
+    floatingCoffee.classList.remove('sip');
+    void floatingCoffee.offsetWidth;
+    floatingCoffee.classList.add('sip');
+
+    coffeeBubble.textContent = coffeeMessages[coffeeMsgIdx];
+    coffeeMsgIdx = (coffeeMsgIdx + 1) % coffeeMessages.length;
+    coffeeBubble.hidden = false;
+
+    clearTimeout(coffeeHideTimer);
+    coffeeHideTimer = setTimeout(() => { coffeeBubble.hidden = true; }, 3200);
+
+    // Spawn 3 tiny rising warm icons
+    ['🤍', '✨', '💛'].forEach((icon, i) => {
+      const h = document.createElement('span');
+      h.className = 'coffee-heart-pop';
+      h.textContent = icon;
+      h.style.setProperty('--hx', `${(i - 1) * 26}px`);
+      h.style.animationDelay = `${i * 0.08}s`;
+      coffeeHearts.appendChild(h);
+      setTimeout(() => h.remove(), 1200);
+    });
+  });
+
+  // 17. Interactive Awareness Lightbulb (Right side)
+  const floatingLamp = document.getElementById('floatingLamp');
+  const lampHint = document.getElementById('lampHint');
+  const lampThoughts = [
+    'وعيك هو نورك الداخلي ✨',
+    'الهدوء بداية كل قرار صح 💛',
+    'أنت تستحق علاقات آمنة 🌿',
+    'اسمع لنفسك بلطف اليوم 💡',
+  ];
+  let lampIdx = 0;
+
+  floatingLamp?.addEventListener('click', () => {
+    const lit = floatingLamp.classList.toggle('is-lit');
+    floatingLamp.setAttribute('aria-pressed', String(lit));
+    if (lit) {
+      lampHint.textContent = lampThoughts[lampIdx];
+      lampIdx = (lampIdx + 1) % lampThoughts.length;
+    } else {
+      lampHint.textContent = 'اضغط لتضيء فكرة 💡';
+    }
+  });
+
+  // 18. Auto-Drawing Famous Paintings Pixel Mosaic ("بساعدك تفهم الصورة صح")
+  const mosaicFrame = document.getElementById('mosaicFrame');
+  const mosaicCanvas = document.getElementById('mosaicCanvas');
+  const mosaicFullImg = document.getElementById('mosaicFullImg');
+  const mosaicCursor = document.getElementById('mosaicCursor');
+  const mosaicCaption = document.getElementById('mosaicCaption');
+  const mosaicDots = document.querySelectorAll('.mosaic-dots button');
+  const mosaicRevealBtn = document.getElementById('mosaicRevealBtn');
+  const mosaicShuffleBtn = document.getElementById('mosaicShuffleBtn');
+
+  if (mosaicCanvas) {
+    const ctx = mosaicCanvas.getContext('2d');
+    const GRID = 42;
+    const SIZE = mosaicCanvas.width;
+    const CELL = SIZE / GRID;
+    const total = GRID * GRID;
+    let revealed = new Uint8Array(total);
+    let revealedCount = 0;
+    let drawOrder = [];
+    let drawPtr = 0;
+    let boardIdx = 0;
+    let autoTimer = null;
+    let nextBoardTimer = null;
+    let clarityTimer = null;
+
+    const boards = [
+      { caption: '<strong>Sunflowers</strong> · by Vincent van Gogh, 1887', src: 'assets/art-sunflowers.jpg' },
+      { caption: '<strong>Wheat Field with Cypresses</strong> · by Vincent van Gogh, 1889', src: 'assets/art-cypresses.jpg' },
+      { caption: '<strong>Self-Portrait with a Straw Hat</strong> · by Vincent van Gogh, 1887', src: 'assets/art-portrait.jpg' },
+    ];
+
+    const basePaper = '#efe6d2';
+    const loadedImgs = [];
+    let targetColors = new Array(total).fill(basePaper);
+
+    function drawGridBackground() {
+      ctx.fillStyle = basePaper;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.strokeStyle = 'rgba(29, 26, 20, 0.08)';
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i <= GRID; i++) {
+        const pos = i * CELL;
+        ctx.beginPath();
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, SIZE);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, pos);
+        ctx.lineTo(SIZE, pos);
+        ctx.stroke();
+      }
+    }
+
+    function drawCell(idx) {
+      const x = idx % GRID;
+      const y = Math.floor(idx / GRID);
+      ctx.fillStyle = targetColors[idx];
+      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      ctx.strokeStyle = 'rgba(29, 26, 20, 0.06)';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(x * CELL, y * CELL, CELL, CELL);
+    }
+
+    function buildTargetFromImg(img) {
+      const off = document.createElement('canvas');
+      off.width = GRID;
+      off.height = GRID;
+      const octx = off.getContext('2d');
+      // Center-crop square cover
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2;
+      const sy = (img.naturalHeight - side) / 2;
+      octx.drawImage(img, sx, sy, side, side, 0, 0, GRID, GRID);
+      const data = octx.getImageData(0, 0, GRID, GRID).data;
+      for (let i = 0; i < total; i++) {
+        targetColors[i] = `rgb(${data[i * 4]},${data[i * 4 + 1]},${data[i * 4 + 2]})`;
+      }
+    }
+
+    function buildRevealOrder() {
+      // Reveal organically from center outward with gentle randomness
+      const cx = (GRID - 1) / 2;
+      const cy = (GRID - 1) / 2;
+      drawOrder = Array.from({ length: total }, (_, i) => {
+        const x = i % GRID;
+        const y = Math.floor(i / GRID);
+        return { i, score: Math.hypot(x - cx, y - cy) + Math.random() * 6 };
+      })
+        .sort((a, b) => a.score - b.score)
+        .map((o) => o.i);
+      drawPtr = 0;
+    }
+
+    function showFullQualityAndAdvance(delayBeforeNext = 4800) {
+      clearInterval(autoTimer);
+      clearTimeout(clarityTimer);
+      clearTimeout(nextBoardTimer);
+      if (mosaicFullImg) {
+        mosaicFullImg.src = boards[boardIdx].src;
+      }
+      clarityTimer = setTimeout(() => {
+        mosaicFrame?.classList.add('is-clear');
+      }, 300);
+      nextBoardTimer = setTimeout(() => {
+        selectBoard((boardIdx + 1) % boards.length);
+      }, delayBeforeNext + 300);
+    }
+
+    function startAutoDraw(instant = false) {
+      clearInterval(autoTimer);
+      clearTimeout(clarityTimer);
+      clearTimeout(nextBoardTimer);
+      mosaicFrame?.classList.remove('is-clear');
+      if (mosaicFullImg) {
+        mosaicFullImg.src = boards[boardIdx].src;
+      }
+      revealed.fill(0);
+      revealedCount = 0;
+      drawGridBackground();
+      buildRevealOrder();
+
+      if (instant) {
+        for (let i = 0; i < total; i++) {
+          revealed[i] = 1;
+          drawCell(i);
+        }
+        revealedCount = total;
+        drawPtr = total;
+        showFullQualityAndAdvance(4800);
+        return;
+      }
+
+      autoTimer = setInterval(() => {
+        let count = 0;
+        let lastIdx = -1;
+        while (drawPtr < total && count < 22) {
+          const idx = drawOrder[drawPtr++];
+          if (!revealed[idx]) {
+            revealed[idx] = 1;
+            revealedCount++;
+            drawCell(idx);
+            lastIdx = idx;
+            count++;
+          }
+        }
+        if (lastIdx >= 0) {
+          const lx = lastIdx % GRID;
+          const ly = Math.floor(lastIdx / GRID);
+          mosaicCursor.style.left = `${Math.min(82, Math.max(4, (lx / GRID) * 100))}%`;
+          mosaicCursor.style.top = `${Math.min(86, Math.max(6, (ly / GRID) * 100))}%`;
+        }
+        if (revealedCount >= total || drawPtr >= total) {
+          showFullQualityAndAdvance(4800);
+        }
+      }, 45);
+    }
+
+    function selectBoard(idx) {
+      boardIdx = idx;
+      mosaicDots.forEach((d, i) => d.classList.toggle('active', i === boardIdx));
+      mosaicCaption.innerHTML = boards[boardIdx].caption;
+      mosaicFrame?.classList.remove('is-clear');
+      if (mosaicFullImg) {
+        mosaicFullImg.src = boards[boardIdx].src;
+      }
+      const img = loadedImgs[boardIdx];
+      if (img && img.complete && img.naturalWidth > 0) {
+        buildTargetFromImg(img);
+        startAutoDraw(false);
+      } else {
+        drawGridBackground();
+      }
+    }
+
+    function paintAround(clientX, clientY, radius = 3) {
+      const rect = mosaicCanvas.getBoundingClientRect();
+      const gx = Math.floor(((clientX - rect.left) / rect.width) * GRID);
+      const gy = Math.floor(((clientY - rect.top) / rect.height) * GRID);
+      if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) return;
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const nx = gx + dx;
+          const ny = gy + dy;
+          if (nx >= 0 && ny >= 0 && nx < GRID && ny < GRID && Math.hypot(dx, dy) <= radius + 0.3) {
+            const idx = ny * GRID + nx;
+            if (!revealed[idx]) {
+              revealed[idx] = 1;
+              revealedCount++;
+              drawCell(idx);
+            }
+          }
+        }
+      }
+      mosaicCursor.style.left = `${Math.min(82, Math.max(4, ((gx + 0.5) / GRID) * 100))}%`;
+      mosaicCursor.style.top = `${Math.min(86, Math.max(6, ((gy + 0.5) / GRID) * 100))}%`;
+      if (revealedCount >= total) {
+        showFullQualityAndAdvance(4800);
+      }
+    }
+
+    mosaicCanvas.addEventListener('pointermove', (e) => paintAround(e.clientX, e.clientY, 3));
+    mosaicCanvas.addEventListener('pointerdown', (e) => paintAround(e.clientX, e.clientY, 4));
+
+    mosaicRevealBtn?.addEventListener('click', () => {
+      clearInterval(autoTimer);
+      clearTimeout(clarityTimer);
+      clearTimeout(nextBoardTimer);
+      for (let i = 0; i < total; i++) {
+        if (!revealed[i]) {
+          revealed[i] = 1;
+          drawCell(i);
+        }
+      }
+      revealedCount = total;
+      drawPtr = total;
+      showFullQualityAndAdvance(4800);
+    });
+
+    mosaicShuffleBtn?.addEventListener('click', () => {
+      startAutoDraw(false);
+    });
+
+    mosaicDots.forEach((dot) => {
+      dot.addEventListener('click', () => selectBoard(Number(dot.dataset.mosaic)));
+    });
+
+    drawGridBackground();
+    boards.forEach((b, i) => {
+      const img = new Image();
+      img.onload = () => {
+        if (i === boardIdx && drawPtr === 0) {
+          buildTargetFromImg(img);
+          startAutoDraw(false);
+        }
+      };
+      img.src = b.src;
+      loadedImgs[i] = img;
+    });
+  }
+
+  // 19. Interactive Thought Puzzle ("بساعدك في ترتيب أفكارك")
+  const puzzleGrid = document.getElementById('puzzleGrid');
+  const puzzleStatus = document.getElementById('puzzleStatus');
+  const puzzleCount = document.getElementById('puzzleCount');
+  const puzzleSolveBtn = document.getElementById('puzzleSolveBtn');
+  const puzzleShuffleBtn = document.getElementById('puzzleShuffleBtn');
+
+  if (puzzleGrid) {
+    const solvedOrder = [
+      { id: 1, text: 'ألاحظ مشاعري بهدوء' },
+      { id: 2, text: 'أسمّي احتياجي الحقيقي' },
+      { id: 3, text: 'أهدّي نفسي قبل الرد' },
+      { id: 4, text: 'أحط حدودي بلطف' },
+      { id: 5, text: 'أتواصل بوضوح وصدق' },
+      { id: 6, text: 'أوصل للاتزان النفسي' },
+    ];
+    let current = [];
+    let selectedSlot = null;
+    let autoSolveTimer = null;
+
+    function shufflePuzzle() {
+      clearInterval(autoSolveTimer);
+      selectedSlot = null;
+      current = [...solvedOrder].sort(() => Math.random() - 0.5);
+      // Ensure it's not already solved on shuffle
+      if (current.every((item, idx) => item.id === idx + 1)) {
+        [current[0], current[1]] = [current[1], current[0]];
+      }
+      renderPuzzle();
+    }
+
+    function renderPuzzle() {
+      let correctTotal = 0;
+      puzzleGrid.innerHTML = current.map((item, idx) => {
+        const isCorrect = item.id === idx + 1;
+        if (isCorrect) correctTotal++;
+        return `
+          <button type="button" class="puzzle-piece ${isCorrect ? 'correct' : ''} ${selectedSlot === idx ? 'selected' : ''}" data-slot="${idx}">
+            <span class="puzzle-piece-top">
+              <span class="piece-num">${item.id}</span>
+              <span class="piece-check">✓</span>
+            </span>
+            <span class="piece-label">${item.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      puzzleCount.textContent = `${correctTotal} / 6`;
+      const solved = correctTotal === 6;
+      puzzleStatus.classList.toggle('solved', solved);
+      puzzleStatus.textContent = solved
+        ? 'برافو! أفكارك اترتبت والصورة بقت أوضح بكتير 💛'
+        : selectedSlot !== null
+          ? 'اختر قطعة تانية عشان تبدّل مكانها معاها ⇄'
+          : 'اضغط على أي قطعتين لتبديل مكانهما بالترتيب الصحيح (1 ← 6)';
+
+      puzzleGrid.querySelectorAll('.puzzle-piece').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slot = Number(btn.dataset.slot);
+          if (selectedSlot === null) {
+            selectedSlot = slot;
+          } else if (selectedSlot === slot) {
+            selectedSlot = null;
+          } else {
+            [current[selectedSlot], current[slot]] = [current[slot], current[selectedSlot]];
+            selectedSlot = null;
+          }
+          renderPuzzle();
+        });
+      });
+    }
+
+    puzzleShuffleBtn?.addEventListener('click', shufflePuzzle);
+    puzzleSolveBtn?.addEventListener('click', () => {
+      clearInterval(autoSolveTimer);
+      selectedSlot = null;
+      let step = 0;
+      autoSolveTimer = setInterval(() => {
+        if (step >= solvedOrder.length) {
+          clearInterval(autoSolveTimer);
+          return;
+        }
+        const targetId = step + 1;
+        const pos = current.findIndex((item) => item.id === targetId);
+        if (pos !== step) {
+          [current[step], current[pos]] = [current[pos], current[step]];
+          renderPuzzle();
+        }
+        step++;
+      }, 320);
+    });
+
+    shufflePuzzle();
+  }
+});
