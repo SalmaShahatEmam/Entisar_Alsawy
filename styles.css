@@ -64,6 +64,154 @@
   --toolbar-fg: #fff9f0;
 }
 
+/* New Year Winter Mode (وضع رأس السنة ❄️🎄) */
+[data-theme="newyear"] {
+  --bg: #10202b;
+  --bg-alt: #162b3a;
+  --dot: rgba(255, 255, 255, 0.14);
+  --surface: #183040;
+  --surface-soft: #203d50;
+  --ink: #f8f5ee;
+  --ink-muted: #d5e2eb;
+  --ink-soft: #9bb4c5;
+  --olive: #d4af37;
+  --olive-deep: #b8921f;
+  --coral: #e63946;
+  --coral-hover: #cf2f3c;
+  --border: rgba(245, 200, 76, 0.3);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --toolbar-bg: #e63946;
+  --toolbar-fg: #ffffff;
+  --toolbar-edge: rgba(255, 255, 255, 0.25);
+}
+
+/* Ensure page content always sits ABOVE the falling Joy/Snow background layers */
+main, footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* New Year elements hidden by default, shown only in data-theme="newyear" */
+.ny-only { display: none; }
+[data-theme="newyear"] .ny-only { display: block; }
+[data-theme="newyear"] svg .ny-only { display: inline; }
+
+/* Santa Hat & Cozy Scarf over Coach Entesar cutout */
+.ny-santa-hat {
+  position: absolute;
+  top: -42px;
+  right: 16px;
+  width: 118px;
+  height: auto;
+  transform: rotate(10deg);
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+}
+
+.ny-scarf {
+  position: absolute;
+  bottom: 86px;
+  left: 53%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 124px;
+  height: auto;
+  z-index: 9;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+}
+
+/* Snowman & Gifts festive cluster */
+.ny-festive-cluster {
+  position: relative;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  z-index: 5;
+}
+[data-theme="newyear"] .ny-festive-cluster {
+  display: inline-flex;
+}
+.ny-snowman {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+}
+.ny-gifts {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 30px;
+}
+.ny-gift {
+  display: inline-block;
+  animation: giftBounce 2.6s ease-in-out infinite;
+}
+.ny-gift.g2 { animation-delay: 0.4s; font-size: 26px; }
+.ny-gift.g3 { animation-delay: 0.8s; font-size: 38px; }
+@keyframes giftBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
+}
+
+/* New Year toggle pill in footer */
+.footer-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ny-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.25s, color 0.25s;
+}
+.ny-toggle-btn:hover { transform: translateY(-1px); }
+.ny-toggle-btn[aria-pressed="true"] {
+  background: #e63946;
+  color: #fff;
+  border-color: #f5c84c;
+}
+
+/* Subtle snow cap along the bottom of floating nav in New Year mode */
+[data-theme="newyear"] .floating-nav {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+/* Snow layer BEHIND text and images */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -30px;
+  color: #ffffff;
+  opacity: 0.82;
+  user-select: none;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  animation: snowFall linear forwards;
+}
+@keyframes snowFall {
+  0%   { transform: translate(0, -30px) rotate(0deg); opacity: 0; }
+  12%  { opacity: 0.88; }
+  88%  { opacity: 0.82; }
+  100% { transform: translate(var(--sway, 40px), 108vh) rotate(280deg); opacity: 0; }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -147,7 +295,7 @@ button, input, textarea { font-family: inherit; }
 
 .cursor-1 { top: 15%; right: 28px; animation: drift1 14s ease-in-out infinite; }
 .cursor-2 { top: 24%; left: 28px; animation: drift2 16s ease-in-out infinite; }
-.cursor-3 { bottom: 18%; right: 28px; animation: drift3 18s ease-in-out infinite; }
+.cursor-3 { bottom: 38%; right: 24px; animation: drift3 18s ease-in-out infinite; }
 .cursor-4 { bottom: 14%; left: 28px; animation: drift4 15s ease-in-out infinite; }
 
 @keyframes drift1 {
@@ -1605,11 +1753,18 @@ button, input, textarea { font-family: inherit; }
   box-shadow: 0 10px 24px rgba(29, 26, 20, 0.16), 0 0 0 1.5px rgba(123,104,8,0.2);
 }
 
-/* Joy / Crazy mode spawned shapes */
-.joy-layer { position: fixed; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
+/* Joy / Crazy mode spawned shapes (BEHIND text, cards & images!) */
+.joy-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
 .joy-shape {
   position: absolute;
-  font-size: 28px;
+  font-size: 24px;
+  opacity: 0.62;
   animation: joyFall linear forwards;
   user-select: none;
 }

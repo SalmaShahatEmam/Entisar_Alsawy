@@ -22,19 +22,64 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: 0.14 });
   document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
-  // 3. Theme cycler (Cream → Dark → Parchment)
+  // 3. Theme cycler (Cream → Dark → Parchment → New Year ❄️)
   const themes = [
     { id: 'cream', label: 'دافئ' },
     { id: 'dark', label: 'ليلي' },
     { id: 'parchment', label: 'ورقي' },
+    { id: 'newyear', label: 'رأس السنة' },
   ];
   let themeIdx = 0;
   const themeToggle = document.getElementById('themeToggle');
   const themeLabel = document.getElementById('themeLabel');
+  const nyToggle = document.getElementById('nyToggle');
+  const coffeeHint = document.getElementById('coffeeHint');
+  const snowLayer = document.getElementById('snowLayer');
+  let snowTimer = null;
+
+  function setSnowActive(on) {
+    clearInterval(snowTimer);
+    if (!on) {
+      if (snowLayer) snowLayer.innerHTML = '';
+      if (coffeeHint) coffeeHint.textContent = 'ارتشف لحظة هدوء ☕';
+      nyToggle?.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    nyToggle?.setAttribute('aria-pressed', 'true');
+    if (coffeeHint) coffeeHint.textContent = 'هوت شوكليت دافئ 🍫';
+    const flakes = ['❄', '❅', '❆', '•'];
+    const spawnFlake = () => {
+      if (!snowLayer) return;
+      const f = document.createElement('span');
+      f.className = 'snowflake';
+      f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      f.style.left = `${Math.random() * 98}%`;
+      f.style.fontSize = `${10 + Math.random() * 16}px`;
+      f.style.setProperty('--sway', `${(Math.random() - 0.5) * 90}px`);
+      const dur = 5.5 + Math.random() * 5;
+      f.style.animationDuration = `${dur}s`;
+      snowLayer.appendChild(f);
+      setTimeout(() => f.remove(), (dur + 0.3) * 1000);
+    };
+    for (let i = 0; i < 16; i++) setTimeout(spawnFlake, i * 160);
+    snowTimer = setInterval(spawnFlake, 260);
+  }
+
+  function applyTheme(idx) {
+    themeIdx = idx;
+    const t = themes[themeIdx];
+    document.documentElement.setAttribute('data-theme', t.id);
+    if (themeLabel) themeLabel.textContent = t.label;
+    setSnowActive(t.id === 'newyear');
+  }
+
   themeToggle?.addEventListener('click', () => {
-    themeIdx = (themeIdx + 1) % themes.length;
-    document.documentElement.setAttribute('data-theme', themes[themeIdx].id);
-    themeLabel.textContent = themes[themeIdx].label;
+    applyTheme((themeIdx + 1) % themes.length);
+  });
+
+  nyToggle?.addEventListener('click', () => {
+    const isNY = document.documentElement.getAttribute('data-theme') === 'newyear';
+    applyTheme(isNY ? 0 : 3);
   });
 
   // 4. Mobile menu drawer
@@ -413,7 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.reset();
   });
 
-  // 14. Joy / Crazy Mode Toggle (Inspired by uxuiopen crazy mode)
+  // 14. Joy Mode — Auto-on by default, icons fall BEHIND text & images
   const joyToggle = document.getElementById('joyToggle');
   const joyLayer = document.getElementById('joyLayer');
   const youCursor = document.getElementById('youCursor');
@@ -425,28 +470,39 @@ document.addEventListener('DOMContentLoaded', () => {
     youCursor.style.top = `${e.clientY + 12}px`;
   };
 
-  joyToggle?.addEventListener('click', () => {
-    const active = joyToggle.getAttribute('aria-pressed') === 'true';
-    const next = !active;
-    joyToggle.setAttribute('aria-pressed', String(next));
-    youCursor.classList.toggle('active', next);
-
-    if (next) {
-      window.addEventListener('pointermove', moveYouCursor);
-      joyTimer = setInterval(() => {
+  function setJoyActive(active, showCursor = false) {
+    joyToggle?.setAttribute('aria-pressed', String(active));
+    clearInterval(joyTimer);
+    if (active) {
+      if (showCursor) {
+        youCursor.classList.add('active');
+        window.addEventListener('pointermove', moveYouCursor);
+      }
+      const spawnJoy = () => {
         const s = document.createElement('span');
         s.className = 'joy-shape';
         s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
         s.style.left = `${Math.random() * 96}%`;
-        s.style.animationDuration = `${4 + Math.random() * 4}s`;
+        const dur = 5.5 + Math.random() * 4.5;
+        s.style.animationDuration = `${dur}s`;
         joyLayer.appendChild(s);
-        setTimeout(() => s.remove(), 8200);
-      }, 360);
+        setTimeout(() => s.remove(), (dur + 0.3) * 1000);
+      };
+      for (let i = 0; i < 6; i++) setTimeout(spawnJoy, i * 240);
+      joyTimer = setInterval(spawnJoy, 520);
     } else {
+      youCursor.classList.remove('active');
       window.removeEventListener('pointermove', moveYouCursor);
-      clearInterval(joyTimer);
       joyLayer.innerHTML = '';
     }
+  }
+
+  // Start Joy mode automatically on page load (behind content)
+  setJoyActive(true, false);
+
+  joyToggle?.addEventListener('click', () => {
+    const active = joyToggle.getAttribute('aria-pressed') === 'true';
+    setJoyActive(!active, !active);
   });
 
   // 15. Interactive Floating Book (Opens & glows with a rotating quote)
